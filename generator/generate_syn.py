@@ -54,9 +54,15 @@ def overlap_check(shapes, shape, overlap_threshold=0.2):
         return True
 
 def border_check(shape, width, height, border=0.02):
-    if (shape['x'] - shape['w']/2 <  border * width) or shape['x'] + shape['w']/2 > (1 - border) * width:
+    half_width = shape['w'] / 2
+    half_height = shape['h'] / 2
+    cosine = abs(np.cos(shape.get('rot', 0)))
+    sine = abs(np.sin(shape.get('rot', 0)))
+    extent_x = half_width * cosine + half_height * sine
+    extent_y = half_width * sine + half_height * cosine
+    if shape['x'] - extent_x < border * width or shape['x'] + extent_x > (1 - border) * width:
         return False
-    if (shape['y'] - shape['h']/2 <  border * height) or shape['y'] + shape['h']/2 > (1 - border) * height:
+    if shape['y'] - extent_y < border * height or shape['y'] + extent_y > (1 - border) * height:
         return False
     
     return True
